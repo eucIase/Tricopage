@@ -1,0 +1,114 @@
+/* Search / address bar. Colours come from the active theme via currentColor,
+   so it follows every theme without needing its variable names. */
+.searchbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(560px, 88vw);
+    margin: 1.5rem auto 1rem;
+    color: inherit;
+}
+
+.searchbar-icon {
+    position: absolute;
+    left: 16px;
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.searchbar-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 18px 12px 44px;
+    font: inherit;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+    color: inherit;
+    caret-color: currentColor;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: 999px;
+    outline: none;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchbar-input::placeholder {
+    color: inherit;
+    opacity: 0.5;
+}
+
+.searchbar-input:hover {
+    border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.searchbar-input:focus {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+    border-color: color-mix(in srgb, currentColor 65%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.searchbar:focus-within .searchbar-icon {
+    opacity: 0.9;
+}
+
+/* ---- Autocomplete dropdown ---- */
+.searchbar-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: color-mix(in srgb, currentColor 8%, var(--sb-bg, #151515));
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-align: left;
+}
+
+.searchbar-list[hidden] {
+    display: none;
+}
+
+.searchbar-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.searchbar-item .k {
+    flex: none;
+    width: 1.1em;
+    text-align: center;
+    opacity: 0.5;
+}
+
+.searchbar-item .t {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.searchbar-item .s {
+    margin-left: auto;
+    padding-left: 12px;
+    font-size: 0.85em;
+    opacity: 0.5;
+    flex: none;
+}
+
+.searchbar-item:hover,
+.searchbar-item.active {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}

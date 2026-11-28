@@ -19,6 +19,7 @@
     <script src="config.js"></script>
     <script src="critical.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="searchbar.css">
 </head>
 
 <body>
@@ -288,6 +289,20 @@
             <p id="date"></p>
         </div>
 
+        <!-- Search / address bar: autofocuses, so typing always starts here -->
+        <form id="search-form" class="searchbar" role="search" autocomplete="off">
+            <svg class="searchbar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input id="search-input" class="searchbar-input" type="text" name="q"
+                placeholder="search or enter address" aria-label="Search or enter address"
+                autofocus spellcheck="false" autocapitalize="off" autocorrect="off">
+            <ul id="search-suggest" class="searchbar-list" role="listbox" hidden></ul>
+        </form>
+
         <!-- dithered seam: hands the stage over from Helium's sans to SimplePage's mono -->
         <div class="seam" aria-hidden="true"></div>
 
@@ -297,6 +312,7 @@
     <!-- Phase 2: Renders clock, date, links, and logo canvas frame 1 synchronously before first paint -->
     <script src="critical.js"></script>
     <script src="app.js"></script>
+    <script src="searchbar.js"></script>
     <script src="lenis.min.js" defer></script>
 </body>
 
