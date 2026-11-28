@@ -45,9 +45,9 @@
 }
 
 .searchbar-input:focus {
-    background: color-mix(in srgb, currentColor 11%, transparent);
-    border-color: color-mix(in srgb, currentColor 65%, transparent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    border-color: color-mix(in srgb, currentColor 40%, transparent);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.28);
 }
 
 .searchbar:focus-within .searchbar-icon {
@@ -111,4 +111,340 @@
 .searchbar-item:hover,
 .searchbar-item.active {
     background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* =====================================================================
+   STYLE VARIANTS  (press F2 on the page to cycle through them)
+   pill (default above) · underline · glass · float · terminal · glow
+   ===================================================================== */
+
+/* ---- underline: no box, just a line that draws itself on focus ---- */
+.searchbar[data-style="underline"] .searchbar-input {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 0;
+    padding: 12px 6px 12px 32px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+.searchbar[data-style="underline"] .searchbar-input:hover,
+.searchbar[data-style="underline"] .searchbar-input:focus {
+    background: transparent;
+    box-shadow: none;
+}
+.searchbar[data-style="underline"] .searchbar-icon { left: 6px; }
+.searchbar[data-style="underline"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 0.35s ease;
+    pointer-events: none;
+}
+.searchbar[data-style="underline"]:focus-within::after { transform: scaleX(1); }
+.searchbar[data-style="underline"] .searchbar-list { border-radius: 8px; }
+
+/* ---- glass: frosted, hairline edge, soft depth ---- */
+.searchbar[data-style="glass"] .searchbar-input {
+    background: color-mix(in srgb, currentColor 6%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 16%, transparent),
+                0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.searchbar[data-style="glass"] .searchbar-input:hover {
+    border-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.searchbar[data-style="glass"] .searchbar-input:focus {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 20%, transparent),
+                0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+/* ---- float: borderless, rounded rectangle that lifts when focused ---- */
+.searchbar[data-style="float"] .searchbar-input {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    border: 0;
+    border-radius: 16px;
+    padding: 15px 22px 15px 50px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.searchbar[data-style="float"] .searchbar-input:hover { background: color-mix(in srgb, currentColor 11%, transparent); }
+.searchbar[data-style="float"] .searchbar-input:focus {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+}
+.searchbar[data-style="float"] .searchbar-icon { left: 20px; }
+.searchbar[data-style="float"] .searchbar-list { border-radius: 16px; }
+
+/* ---- terminal: square, mono, prompt character, left accent ---- */
+.searchbar[data-style="terminal"] { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.searchbar[data-style="terminal"] .searchbar-icon { display: none; }
+.searchbar[data-style="terminal"]::before {
+    content: "\203A";
+    position: absolute;
+    left: 16px;
+    font-size: 1.25rem;
+    line-height: 1;
+    opacity: 0.6;
+    pointer-events: none;
+}
+.searchbar[data-style="terminal"] .searchbar-input {
+    font-size: 0.92rem;
+    padding: 12px 16px 12px 38px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+    border-radius: 4px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.searchbar[data-style="terminal"] .searchbar-input:focus {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+    box-shadow: inset 3px 0 0 currentColor;
+}
+.searchbar[data-style="terminal"]:focus-within::before { opacity: 1; }
+.searchbar[data-style="terminal"] .searchbar-list { border-radius: 4px; }
+.searchbar[data-style="terminal"] .searchbar-item { border-radius: 2px; }
+
+/* ---- glow: pill with a diffuse halo, no outline ring ---- */
+.searchbar[data-style="glow"] .searchbar-input {
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.searchbar[data-style="glow"] .searchbar-input:focus {
+    border-color: color-mix(in srgb, currentColor 42%, transparent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    box-shadow: 0 0 36px color-mix(in srgb, currentColor 24%, transparent);
+}
+
+/* =====================================================================
+   WILD VARIANTS: neon · aurora · brutal · command · cyber
+   ===================================================================== */
+
+@property --sb-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+@keyframes sb-spin { to { --sb-angle: 360deg; } }
+@keyframes sb-aurora {
+    from { transform: translateX(-3%) scale(1); filter: blur(22px) hue-rotate(0deg); }
+    to   { transform: translateX(3%) scale(1.06); filter: blur(26px) hue-rotate(70deg); }
+}
+
+.searchbar[data-style="neon"] .searchbar-icon,
+.searchbar[data-style="aurora"] .searchbar-icon,
+.searchbar[data-style="cyber"] .searchbar-icon,
+.searchbar[data-style="brutal"] .searchbar-icon { z-index: 2; }
+.searchbar[data-style="neon"] .searchbar-input,
+.searchbar[data-style="aurora"] .searchbar-input,
+.searchbar[data-style="cyber"] .searchbar-input,
+.searchbar[data-style="brutal"] .searchbar-input { position: relative; z-index: 1; }
+
+/* ---- neon: a rainbow ring that orbits the bar ---- */
+.searchbar[data-style="neon"]::before,
+.searchbar[data-style="neon"]::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 999px;
+    background: conic-gradient(from var(--sb-angle), #ff2bd6, #7a5cff, #00e5ff, #3dff9a, #ffe600, #ff2bd6);
+    animation: sb-spin 4s linear infinite;
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+.searchbar[data-style="neon"]::after { filter: blur(14px); opacity: 0.25; }
+.searchbar[data-style="neon"]:focus-within::before { opacity: 1; }
+.searchbar[data-style="neon"]:focus-within::after { opacity: 0.6; }
+.searchbar[data-style="neon"] .searchbar-input {
+    border: 0;
+    background: color-mix(in srgb, currentColor 6%, var(--sb-bg, #111));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+.searchbar[data-style="neon"] .searchbar-input:focus { box-shadow: none; }
+
+/* ---- aurora: drifting colour clouds behind a frosted bar ---- */
+.searchbar[data-style="aurora"]::before {
+    content: "";
+    position: absolute;
+    inset: -14px -24px;
+    border-radius: 999px;
+    background:
+        radial-gradient(40% 120% at 20% 50%, #7a5cff, transparent 70%),
+        radial-gradient(40% 120% at 80% 50%, #00e5ff, transparent 70%),
+        radial-gradient(40% 120% at 50% 100%, #ff2bd6, transparent 70%);
+    filter: blur(22px);
+    opacity: 0.5;
+    animation: sb-aurora 8s ease-in-out infinite alternate;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+.searchbar[data-style="aurora"]:focus-within::before { opacity: 0.9; }
+.searchbar[data-style="aurora"] .searchbar-input {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: none;
+}
+.searchbar[data-style="aurora"] .searchbar-input:focus {
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+    box-shadow: none;
+}
+
+/* ---- brutal: thick border, hard yellow offset shadow, hits like a button ---- */
+.searchbar[data-style="brutal"] { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.searchbar[data-style="brutal"] .searchbar-input {
+    border: 3px solid currentColor;
+    border-radius: 0;
+    background: var(--sb-bg, #111);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 6px 6px 0 #ffd60a;
+    font-size: 0.95rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.searchbar[data-style="brutal"] .searchbar-input:hover { border-color: currentColor; }
+.searchbar[data-style="brutal"] .searchbar-input:focus {
+    background: var(--sb-bg, #111);
+    border-color: currentColor;
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 #ffd60a;
+}
+.searchbar[data-style="brutal"] .searchbar-icon { opacity: 1; }
+.searchbar[data-style="brutal"] .searchbar-list {
+    border: 3px solid currentColor;
+    border-radius: 0;
+    background: var(--sb-bg, #111);
+    box-shadow: 6px 6px 0 #ffd60a;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.searchbar[data-style="brutal"] .searchbar-item { border-radius: 0; }
+.searchbar[data-style="brutal"] .searchbar-item:hover,
+.searchbar[data-style="brutal"] .searchbar-item.active {
+    background: currentColor;
+    color: var(--sb-bg, #111);
+}
+
+/* ---- command: big spotlight bar with an enter keycap ---- */
+.searchbar[data-style="command"] { width: min(700px, 92vw); }
+.searchbar[data-style="command"] .searchbar-icon { left: 22px; width: 20px; height: 20px; }
+.searchbar[data-style="command"] .searchbar-input {
+    font-size: 1.35rem;
+    padding: 20px 84px 20px 58px;
+    border-radius: 20px;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    transition: transform 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.searchbar[data-style="command"] .searchbar-input:focus {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    border-color: color-mix(in srgb, currentColor 38%, transparent);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    transform: scale(1.015);
+}
+.searchbar[data-style="command"]::after {
+    content: "\21B5";
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 2px 9px;
+    font-size: 0.9rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-bottom-width: 2px;
+    border-radius: 8px;
+    opacity: 0.6;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+.searchbar[data-style="command"]:has(.searchbar-input:placeholder-shown)::after { opacity: 0; }
+.searchbar[data-style="command"] .searchbar-list { border-radius: 20px; }
+.searchbar[data-style="command"] .searchbar-item { padding: 12px 16px; font-size: 1.05rem; border-radius: 14px; }
+
+/* ---- cyber: chamfered corners, edge colours taken from the background image,
+        frosted glass while in use ---- */
+.searchbar[data-style="cyber"] {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    --sb-a: var(--sb-c1, #00f0ff);
+    --sb-b: var(--sb-c2, #ff2bd6);
+}
+.searchbar[data-style="cyber"] .searchbar-icon { color: var(--sb-a); opacity: 0.9; }
+.searchbar[data-style="cyber"]::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(120deg, var(--sb-a), var(--sb-b));
+    clip-path: polygon(evenodd,
+        16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px, 16px 0,
+        16.5px 1.2px, calc(100% - 1.2px) 1.2px, calc(100% - 1.2px) calc(100% - 16.5px),
+        calc(100% - 16.5px) calc(100% - 1.2px), 1.2px calc(100% - 1.2px), 1.2px 16.5px, 16.5px 1.2px);
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+.searchbar[data-style="cyber"]:focus-within::before { opacity: 1; }
+.searchbar[data-style="cyber"] .searchbar-input {
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--sb-bg, #0b0b12) 62%, transparent);
+    clip-path: polygon(15.7px 0, 100% 0, 100% calc(100% - 15.7px), calc(100% - 15.7px) 100%, 0 100%, 0 15.7px);
+    letter-spacing: 0.04em;
+    font-size: 0.92rem;
+    caret-color: var(--sb-a);
+    text-shadow: 1px 0 color-mix(in srgb, var(--sb-b) 55%, transparent),
+                 -1px 0 color-mix(in srgb, var(--sb-a) 55%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: none;
+    transition: background 0.3s ease, backdrop-filter 0.3s ease;
+}
+.searchbar[data-style="cyber"] .searchbar-input:focus {
+    background: color-mix(in srgb, var(--sb-a) 12%, color-mix(in srgb, var(--sb-bg, #0b0b12) 25%, transparent));
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: none;
+}
+.searchbar[data-style="cyber"] .searchbar-input::selection {
+    background: color-mix(in srgb, var(--sb-a) 40%, transparent);
+    color: inherit;
+}
+.searchbar[data-style="cyber"] .searchbar-list {
+    border: 1px solid color-mix(in srgb, var(--sb-a) 70%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--sb-a) 8%, color-mix(in srgb, var(--sb-bg, #0b0b12) 40%, transparent));
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+.searchbar[data-style="cyber"] .searchbar-item { border-radius: 0; }
+.searchbar[data-style="cyber"] .searchbar-item:hover,
+.searchbar[data-style="cyber"] .searchbar-item.active {
+    background: linear-gradient(90deg,
+        color-mix(in srgb, var(--sb-a) 28%, transparent),
+        color-mix(in srgb, var(--sb-b) 28%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .searchbar::before, .searchbar::after { animation: none !important; }
 }

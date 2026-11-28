@@ -36,8 +36,169 @@
     input.setAttribute('aria-controls', 'search-suggest');
     input.setAttribute('aria-expanded', 'false');
 
+    // ---- Style switcher (press F2 to cycle; your pick is remembered) ----
+    // When you've decided, set DEFAULT_STYLE and delete this block.
+    var STYLES = ['pill', 'underline', 'glass', 'float', 'terminal', 'glow',
+        'neon', 'aurora', 'brutal', 'command', 'cyber'];
+    var DEFAULT_STYLE = 'pill';
+    var styleName = DEFAULT_STYLE;
+    var basePlaceholder = input.placeholder;
+    var flashTimer = 0;
+
+    function applyStyle(name) {
+        form.style.setProperty('--sb-bg', themeBg());
+        if (name === 'pill') form.removeAttribute('data-style');
+        else form.setAttribute('data-style', name);
+    }
+
+    try {
+        var savedStyle = localStorage.getItem('sb-style');
+        if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
+    } catch (err) { /* ignore */ }
+    applyStyle(styleName);
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'F2') return;
+        ev.preventDefault();
+        styleName = STYLES[(STYLES.indexOf(styleName) + 1) % STYLES.length];
+        applyStyle(styleName);
+        try { localStorage.setItem('sb-style', styleName); } catch (err) { /* ignore */ }
+        input.placeholder = 'style: ' + styleName;
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(function () { input.placeholder = basePlaceholder; }, 1500);
+    });
+
+    // ---- Accent colours from the background image -----------------------
+    // Finds the page's background image, picks its dominant colours and
+    // exposes them to the CSS as --sb-c1 / --sb-c2 (used by the cyber style).
+    var accentUrl = '';
+
+    function bgUrl() {
+        var els = [document.body, document.documentElement];
+        var pseudos = [null, '::before', '::after'];
+        var re = /url\(\s*["']?([^"')]+)["']?\s*\)/i;
+        var m, i, k, v;
+        for (i = 0; i < els.length; i++) {
+            for (k = 0; k < pseudos.length; k++) {
+                v = getComputedStyle(els[i], pseudos[k]).backgroundImage;
+                if (v && (m = re.exec(v))) return new URL(m[1], document.baseURI).href;
+            }
+            v = getComputedStyle(els[i]).getPropertyValue('--bg-image');
+            if (v && (m = re.exec(v))) return new URL(m[1], document.baseURI).href;
+        }
+        return '';
+    }
+
+    function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0;
+        if (d) {
+            s = d / (1 - Math.abs(2 * l - 1));
+            if (mx === r) h = ((g - b) / d) % 6;
+            else if (mx === g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            h *= 60;
+            if (h < 0) h += 360;
+        }
+        return [h, s, l];
+    }
+
+    function pretty(h, s, l) {
+        s = Math.max(s, 0.6);
+        l = Math.min(Math.max(l, 0.58), 0.68);
+        return 'hsl(' + Math.round(h) + ' ' + Math.round(s * 100) + '% ' + Math.round(l * 100) + '%)';
+    }
+
+    function dominantColors(img) {
+        var S = 40;
+        var cv = document.createElement('canvas');
+        cv.width = cv.height = S;
+        var ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, S, S);
+        var d = ctx.getImageData(0, 0, S, S).data;   // throws if the image host blocks CORS
+        var B = 12, w = [], R = [], G = [], Bl = [], i;
+        for (i = 0; i < B; i++) { w[i] = 0; R[i] = 0; G[i] = 0; Bl[i] = 0; }
+        for (i = 0; i < d.length; i += 4) {
+            if (d[i + 3] < 128) continue;
+            var chroma = (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 255;
+            if (chroma < 0.08) continue;
+            var hsl = rgbToHsl(d[i], d[i + 1], d[i + 2]);
+            var bi = Math.floor(hsl[0] / 30) % B;
+            w[bi] += chroma; R[bi] += d[i] * chroma; G[bi] += d[i + 1] * chroma; Bl[bi] += d[i + 2] * chroma;
+        }
+        var top = 0;
+        for (i = 1; i < B; i++) if (w[i] > w[top]) top = i;
+        if (w[top] < 1) return null;                  // basically a grayscale image
+
+        function bucketColor(b) {
+            var h = rgbToHsl(R[b] / w[b], G[b] / w[b], Bl[b] / w[b]);
+            return h;
+        }
+        var c1 = bucketColor(top);
+        var second = -1;
+        for (i = 0; i < B; i++) {
+            var dist = Math.min(Math.abs(i - top), B - Math.abs(i - top));
+            if (dist >= 2 && w[i] >= 0.3 * w[top] && (second < 0 || w[i] > w[second])) second = i;
+        }
+        var c2 = second >= 0 ? bucketColor(second) : [(c1[0] + 50) % 360, c1[1], c1[2]];
+        return { c1: pretty(c1[0], c1[1], c1[2]), c2: pretty(c2[0], c2[1], c2[2]) };
+    }
+
+    function applyAccent(col) {
+        if (col) {
+            form.style.setProperty('--sb-c1', col.c1);
+            form.style.setProperty('--sb-c2', col.c2);
+        } else {
+            form.style.removeProperty('--sb-c1');
+            form.style.removeProperty('--sb-c2');
+        }
+    }
+
+    function updateAccent() {
+        var url = bgUrl();
+        if (!url) { accentUrl = ''; applyAccent(null); return; }
+        if (url === accentUrl) return;
+        accentUrl = url;
+
+        try {
+            var cached = JSON.parse(localStorage.getItem('sb-accent'));
+            if (cached && cached.url === url) { applyAccent(cached); return; }
+        } catch (err) { /* ignore */ }
+
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+            if (url !== accentUrl) return;
+            try {
+                var col = dominantColors(img);
+                applyAccent(col);
+                if (col) {
+                    try { localStorage.setItem('sb-accent', JSON.stringify({ url: url, c1: col.c1, c2: col.c2 })); }
+                    catch (err) { /* ignore */ }
+                }
+            } catch (err) {
+                console.warn('[searchbar] could not read the background image colours (image host blocks CORS?)', err);
+                applyAccent(null);
+            }
+        };
+        img.onerror = function () {
+            console.warn('[searchbar] background image failed to load with CORS, using default colours:', url);
+            applyAccent(null);
+        };
+        img.src = url;
+    }
+
+    updateAccent();
+    window.addEventListener('load', updateAccent);
+    var accentTimer = 0;
+    new MutationObserver(function () {
+        clearTimeout(accentTimer);
+        accentTimer = setTimeout(updateAccent, 120);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
     // ---- Focus ----------------------------------------------------------
     function focusInput() {
+        form.style.setProperty('--sb-bg', themeBg());
         input.focus({ preventScroll: true });
     }
 
