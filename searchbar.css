@@ -105,7 +105,11 @@
     padding-left: 12px;
     font-size: 0.85em;
     opacity: 0.5;
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .searchbar-item:hover,

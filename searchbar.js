@@ -8,6 +8,7 @@
     var SUGGEST_URL = 'https://search.brave.com/api/suggest?q=';
     var MAX_LOCAL = 4;
     var MAX_REMOTE = 4;
+    var MAX_EXT = 3;     // rows from your real Firefox history/bookmarks (needs the helper add-on)
     var STORE_KEY = 'sb-history';
     // Sites suggested before you have any history of your own.
     var DEFAULT_SITES = [
@@ -26,6 +27,9 @@
     var typed = '';      // what the user actually typed (without inline completion)
     var local = [];
     var remote = [];
+    var ext = [];        // results from the helper add-on
+    var extReq = 0;
+    var extTimer = 0;
     var items = [];
     var active = -1;
     var timer = 0;
@@ -57,7 +61,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
-    console.info('[searchbar] v5 loaded, style:', styleName);
+    console.info('[searchbar] v7 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
@@ -246,11 +250,21 @@
         } catch (e) { return ''; }
     }
 
+    // host + path, without protocol, "www." or trailing slash (e.g. reddit.com/user/foo)
+    function keyOf(url) {
+        try {
+            var u = new URL(PROTO.test(url) ? url : 'https://' + url);
+            return u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '');
+        } catch (e) { return ''; }
+    }
+
     function remember(url) {
         var host = hostOf(url);
         if (!host) return;
+        var key = keyOf(url);
         var h = loadHistory();
         h[host] = (h[host] || 0) + 1;
+        if (key && key !== host) h[key] = (h[key] || 0) + 1;
         saveHistory(h);
     }
 
@@ -263,37 +277,39 @@
     // ---- Local matching -------------------------------------------------
     function candidates() {
         var map = {};
-        function add(host, name, url, score) {
-            if (!host) return;
-            var c = map[host] || (map[host] = { host: host, name: '', url: 'https://' + host, score: 0 });
+        function add(key, name, url, score) {
+            if (!key) return;
+            var c = map[key] || (map[key] = { key: key, name: '', url: 'https://' + key, score: 0 });
             c.score += score;
             if (name && !c.name) c.name = name;
             if (url) c.url = url;
         }
         DEFAULT_SITES.forEach(function (h) { add(h, '', '', 0); });
         var hist = loadHistory();
-        Object.keys(hist).forEach(function (h) { add(h, '', '', hist[h]); });
+        Object.keys(hist).forEach(function (k) { add(k, '', '', hist[k]); });
         document.querySelectorAll('#link-container a[href]').forEach(function (a) {
-            add(hostOf(a.href), (a.textContent || '').trim(), a.href, 5);
+            add(keyOf(a.href), (a.textContent || '').trim(), a.href, 5);
         });
         return Object.keys(map).map(function (k) { return map[k]; });
     }
 
     function localMatches(q) {
         q = q.toLowerCase();
-        if (!q || /\s/.test(q) || q.indexOf('/') !== -1) return [];
+        if (!q || /\s/.test(q)) return [];
         var out = [];
         candidates().forEach(function (c) {
-            var host = c.host.toLowerCase();
+            var key = c.key.toLowerCase();
             var name = c.name.toLowerCase();
+            var segs = key.split('/').slice(1);
             var rank = 0;
-            if (host.indexOf(q) === 0) rank = 4;
-            else if (name && name.indexOf(q) === 0) rank = 3;
-            else if (host.indexOf(q) !== -1) rank = 1;
+            if (key.indexOf(q) === 0) rank = 4;                                    // site or full address starts with it
+            else if (name && name.indexOf(q) === 0) rank = 3;                      // link name starts with it
+            else if (segs.some(function (s) { return s.indexOf(q) === 0; })) rank = 3; // a path part starts with it (profile names)
+            else if (key.indexOf(q) !== -1) rank = 1;
             if (rank) { c.rank = rank; out.push(c); }
         });
         out.sort(function (a, b) {
-            return (b.rank - a.rank) || (b.score - a.score) || (a.host.length - b.host.length);
+            return (b.rank - a.rank) || (b.score - a.score) || (a.key.length - b.key.length);
         });
         return out;
     }
@@ -323,6 +339,37 @@
         }, 150);
     }
 
+    // ---- Helper add-on bridge (real history + bookmarks) ----------------
+    // Talks to the "Tricopage History Helper" Firefox add-on through the content
+    // script it injects into this page. Without the add-on nothing happens.
+    function fullKey(url) {
+        return String(url).replace(/^https?:\/\/(www\.)?/i, '').replace(/#.*$/, '').replace(/\/+$/, '').toLowerCase();
+    }
+
+    function prettyUrl(url) {
+        return String(url).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+    }
+
+    function fetchExt(q) {
+        clearTimeout(extTimer);
+        if (!q || q.trim().length < 2) { ext = []; return; }
+        extTimer = setTimeout(function () {
+            window.postMessage({ type: 'sb-ext-query', id: ++extReq, q: q.trim() }, location.origin);
+        }, 120);
+    }
+
+    window.addEventListener('message', function (e) {
+        if (e.source !== window || e.origin !== location.origin) return;
+        var d = e.data;
+        if (!d || d.type !== 'sb-ext-result' || d.id !== extReq || !Array.isArray(d.results)) return;
+        ext = d.results.filter(function (r) {
+            return r && typeof r.url === 'string' && /^https?:\/\//i.test(r.url);
+        }).slice(0, 8).map(function (r) {
+            return { url: r.url, title: typeof r.title === 'string' ? r.title : '', bookmark: !!r.bookmark };
+        });
+        render();
+    });
+
     // ---- Dropdown -------------------------------------------------------
     function themeBg() {
         var els = [document.body, document.documentElement];
@@ -351,8 +398,22 @@
         items = [];
         local.slice(0, MAX_LOCAL).forEach(function (c) {
             items.push({
-                kind: 'site', label: c.host, url: c.url,
-                sub: c.name && c.name.toLowerCase() !== c.host ? c.name : ''
+                kind: 'site', label: c.key, url: c.url,
+                sub: c.name && c.name.toLowerCase() !== c.key ? c.name : ''
+            });
+        });
+        var seen = {};
+        items.forEach(function (it) { seen[fullKey(it.url)] = 1; });
+        var extShown = 0;
+        ext.forEach(function (x) {
+            var k = fullKey(x.url);
+            if (extShown >= MAX_EXT || seen[k]) return;
+            seen[k] = 1;
+            extShown++;
+            var label = prettyUrl(x.url);
+            items.push({
+                kind: 'site', label: label, url: x.url,
+                sub: x.title && x.title.toLowerCase() !== label.toLowerCase() ? x.title : ''
             });
         });
         remote.forEach(function (s) {
@@ -439,16 +500,25 @@
 
         var isTyping = e.inputType && e.inputType.indexOf('insert') === 0 && !e.isComposing;
         var atEnd = input.selectionStart === q.length && input.selectionEnd === q.length;
-        if (isTyping && atEnd && q.indexOf('/') === -1 && !/\s/.test(q)) {
-            var best = local[0];
-            if (best && best.host.toLowerCase().indexOf(q.toLowerCase()) === 0 && best.host.length > q.length) {
-                input.value = q + best.host.slice(q.length);
-                input.setSelectionRange(q.length, best.host.length);
+        if (isTyping && atEnd && !/\s/.test(q)) {
+            var lq = q.toLowerCase();
+            var best = null;
+            for (var n = 0; n < local.length; n++) {
+                var ck = local[n].key.toLowerCase();
+                if (ck.indexOf(lq) === 0 && ck.length > lq.length && (lq.indexOf('/') !== -1 || ck.indexOf('/') === -1)) {
+                    best = local[n];
+                    break;
+                }
+            }
+            if (best) {
+                input.value = q + best.key.slice(q.length);
+                input.setSelectionRange(q.length, best.key.length);
             }
         }
 
         if (!q.trim()) remote = [];
         fetchRemote(q);
+        fetchExt(q);
         render();
     });
 
@@ -474,6 +544,7 @@
             input.value = '';
             typed = '';
             remote = [];
+            ext = [];
             close();
         }
     });
