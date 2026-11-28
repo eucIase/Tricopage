@@ -245,7 +245,7 @@ html[data-theme="tokyo"] {
     --sp-text: #c0caf5;
     --sp-muted: #a9b1d6;
     --danger: #f7768e;
-    --bg-image: url("https://i.ibb.co/DHrzj0jv/151067515-p0-catppuccin-macchiato.png");
+    --bg-image: url("lily.png");
 }
 
 html[data-theme="gruvbox"] {
