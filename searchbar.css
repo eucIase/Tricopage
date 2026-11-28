@@ -445,6 +445,36 @@
         color-mix(in srgb, var(--sb-b) 28%, transparent));
 }
 
+/* ---- cyber: the bookmark bar gets the same treatment ---- */
+html[data-sb-style="cyber"] nav#link-container {
+    --sb-a: var(--sb-c1, #00f0ff);
+    --sb-b: var(--sb-c2, #ff2bd6);
+    position: relative;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: color-mix(in srgb, var(--sb-a) 8%, color-mix(in srgb, var(--sb-bg, #0b0b12) 40%, transparent)) !important;
+    backdrop-filter: blur(20px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+html[data-sb-style="cyber"] nav#link-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(120deg, var(--sb-a), var(--sb-b));
+    clip-path: polygon(evenodd,
+        14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px, 14px 0,
+        14.5px 1.2px, calc(100% - 1.2px) 1.2px, calc(100% - 1.2px) calc(100% - 14.5px),
+        calc(100% - 14.5px) calc(100% - 1.2px), 1.2px calc(100% - 1.2px), 1.2px 14.5px, 14.5px 1.2px);
+    pointer-events: none;
+}
+html[data-sb-style="cyber"] nav#link-container a:hover {
+    text-shadow: 1px 0 color-mix(in srgb, var(--sb-b) 60%, transparent),
+                 -1px 0 color-mix(in srgb, var(--sb-a) 60%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .searchbar::before, .searchbar::after { animation: none !important; }
 }

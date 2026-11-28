@@ -2,10 +2,10 @@
     'use strict';
 
     // ---- Settings -------------------------------------------------------
-    var SEARCH_URL = 'https://duckduckgo.com/?q=';
+    var SEARCH_URL = 'https://search.brave.com/search?q=';
     // Live search suggestions while typing. This sends what you type to
-    // DuckDuckGo. Set to '' to turn it off (local suggestions still work).
-    var SUGGEST_URL = 'https://duckduckgo.com/ac/?type=list&q=';
+    // Brave Search. Set to '' to turn it off (local suggestions still work).
+    var SUGGEST_URL = 'https://search.brave.com/api/suggest?q=';
     var MAX_LOCAL = 4;
     var MAX_REMOTE = 4;
     var STORE_KEY = 'sb-history';
@@ -40,13 +40,14 @@
     // When you've decided, set DEFAULT_STYLE and delete this block.
     var STYLES = ['pill', 'underline', 'glass', 'float', 'terminal', 'glow',
         'neon', 'aurora', 'brutal', 'command', 'cyber'];
-    var DEFAULT_STYLE = 'pill';
+    var DEFAULT_STYLE = 'cyber';
     var styleName = DEFAULT_STYLE;
     var basePlaceholder = input.placeholder;
     var flashTimer = 0;
 
     function applyStyle(name) {
-        form.style.setProperty('--sb-bg', themeBg());
+        document.documentElement.setAttribute('data-sb-style', name);
+        document.documentElement.style.setProperty('--sb-bg', themeBg());
         if (name === 'pill') form.removeAttribute('data-style');
         else form.setAttribute('data-style', name);
     }
@@ -56,6 +57,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
+    console.info('[searchbar] v5 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
@@ -146,11 +148,11 @@
 
     function applyAccent(col) {
         if (col) {
-            form.style.setProperty('--sb-c1', col.c1);
-            form.style.setProperty('--sb-c2', col.c2);
+            document.documentElement.style.setProperty('--sb-c1', col.c1);
+            document.documentElement.style.setProperty('--sb-c2', col.c2);
         } else {
-            form.style.removeProperty('--sb-c1');
-            form.style.removeProperty('--sb-c2');
+            document.documentElement.style.removeProperty('--sb-c1');
+            document.documentElement.style.removeProperty('--sb-c2');
         }
     }
 
@@ -198,7 +200,7 @@
 
     // ---- Focus ----------------------------------------------------------
     function focusInput() {
-        form.style.setProperty('--sb-bg', themeBg());
+        document.documentElement.style.setProperty('--sb-bg', themeBg());
         input.focus({ preventScroll: true });
     }
 
@@ -306,12 +308,14 @@
                 .then(function (r) { return r.json(); })
                 .then(function (d) {
                     if (id !== reqId) return;
-                    var s = [];
-                    if (Array.isArray(d) && d.length && typeof d[0] === 'object' && !Array.isArray(d[0])) {
-                        s = d.map(function (x) { return x.phrase; });
-                    } else if (Array.isArray(d) && Array.isArray(d[1])) {
-                        s = d[1];
+                    function textOf(x) {
+                        if (typeof x === 'string') return x;
+                        return (x && (x.q || x.phrase || x.query || x.text)) || '';
                     }
+                    var arr = [];
+                    if (Array.isArray(d)) arr = Array.isArray(d[1]) ? d[1] : d;
+                    else if (d && Array.isArray(d.results)) arr = d.results;
+                    var s = arr.map(function (x) { return textOf(x).replace(/[\ue000\ue001]/g, ''); });
                     remote = s.filter(Boolean).slice(0, MAX_REMOTE);
                     render();
                 })
