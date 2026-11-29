@@ -8,6 +8,13 @@
     var SUGGEST_URL = 'https://search.brave.com/api/suggest?q=';
     var MAX_LOCAL = 4;
     var MAX_REMOTE = 4;
+    // What may appear in the dropdown besides history and the built-in site list:
+    var SHOW_LINKBAR = false;    // the links on your bookmark bar
+    var SHOW_BOOKMARKS = false;  // Firefox bookmarks (from the helper add-on)
+    // Site logos in the dropdown. Rows for your bookmark-bar links reuse your page's own icons;
+    // other rows ask this service for the site's icon (only the domain name is sent).
+    // Set to '' to switch it off and keep only the outline icons.
+    var FAVICON_URL = 'https://icons.duckduckgo.com/ip3/{host}.ico';
     var MAX_EXT = 3;     // rows from your real Firefox history/bookmarks (needs the helper add-on)
     var STORE_KEY = 'sb-history';
     // Sites suggested before you have any history of your own.
@@ -62,7 +69,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
-    console.info('[searchbar] v13 loaded, style:', styleName);
+    console.info('[searchbar] v15 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
@@ -155,9 +162,12 @@
         if (col) {
             document.documentElement.style.setProperty('--sb-c1', col.c1);
             document.documentElement.style.setProperty('--sb-c2', col.c2);
+            var hm = /hsl\(\s*(\d+)/.exec(col.c1);
+            if (hm) document.documentElement.style.setProperty('--sb-hue', hm[1]);
         } else {
             document.documentElement.style.removeProperty('--sb-c1');
             document.documentElement.style.removeProperty('--sb-c2');
+            document.documentElement.style.removeProperty('--sb-hue');
         }
     }
 
@@ -278,21 +288,39 @@
     // ---- Local matching -------------------------------------------------
     function candidates() {
         var map = {};
-        function add(key, name, url, score, saved) {
+        function add(key, name, url, score, saved, icon) {
             if (!key) return;
             var c = map[key] || (map[key] = { key: key, name: '', url: 'https://' + key, score: 0 });
             c.score += score;
             if (name && !c.name) c.name = name;
             if (url) c.url = url;
             if (saved) c.saved = true;
+            if (icon && !c.icon) c.icon = icon;
         }
         DEFAULT_SITES.forEach(function (h) { add(h, '', '', 0); });
         var hist = loadHistory();
         Object.keys(hist).forEach(function (k) { add(k, '', '', hist[k]); });
-        document.querySelectorAll('#link-container a[href]').forEach(function (a) {
-            add(keyOf(a.href), (a.textContent || '').trim(), a.href, 5, true);
-        });
+        if (SHOW_LINKBAR) {
+            document.querySelectorAll('#link-container a[href]').forEach(function (a) {
+                add(keyOf(a.href), (a.textContent || '').trim(), a.href, 5, true, iconUrlOf(a));
+            });
+        }
         return Object.keys(map).map(function (k) { return map[k]; });
+    }
+
+    // The logo your page already shows for a bookmark-bar link (img, or a CSS background/mask).
+    function iconUrlOf(a) {
+        var im = a.querySelector('img');
+        if (im && (im.currentSrc || im.src)) return im.currentSrc || im.src;
+        var els = [a].concat(Array.prototype.slice.call(a.querySelectorAll('*')));
+        for (var i = 0; i < els.length; i++) {
+            var cs = getComputedStyle(els[i]);
+            var v = cs.backgroundImage;
+            if (!v || v === 'none') v = cs.maskImage || cs.webkitMaskImage || '';
+            var m = /url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(v);
+            if (m) return new URL(m[1], document.baseURI).href;
+        }
+        return '';
     }
 
     function localMatches(q) {
@@ -365,12 +393,20 @@
         var d = e.data;
         if (!d || d.type !== 'sb-ext-result' || d.id !== extReq || !Array.isArray(d.results)) return;
         ext = d.results.filter(function (r) {
-            return r && typeof r.url === 'string' && /^https?:\/\//i.test(r.url);
+            return r && typeof r.url === 'string' && /^https?:\/\//i.test(r.url) && (SHOW_BOOKMARKS || !r.bookmark);
         }).slice(0, 8).map(function (r) {
             return { url: r.url, title: typeof r.title === 'string' ? r.title : '', bookmark: !!r.bookmark };
         });
         render();
     });
+
+    function faviconFor(url) {
+        if (!FAVICON_URL) return '';
+        var h = hostOf(url);
+        // never send local or private addresses to a third party
+        if (!h || h.indexOf('.') === -1 || /^\d+(\.\d+){3}$/.test(h) || /\.(local|internal|lan|localhost)$/.test(h)) return '';
+        return FAVICON_URL.replace('{host}', encodeURIComponent(h));
+    }
 
     // ---- Row icons (small outline icons, coloured from the theme) --------
     var SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -411,7 +447,7 @@
         items = [];
         local.slice(0, MAX_LOCAL).forEach(function (c) {
             items.push({
-                kind: 'site', icon: c.saved ? 'bookmark' : 'globe', label: c.key, url: c.url,
+                kind: 'site', icon: c.saved ? 'bookmark' : 'globe', fav: c.icon || faviconFor(c.url), label: c.key, url: c.url,
                 sub: c.name && c.name.toLowerCase() !== c.key ? c.name : ''
             });
         });
@@ -425,7 +461,7 @@
             extShown++;
             var label = prettyUrl(x.url);
             items.push({
-                kind: 'site', icon: x.bookmark ? 'bookmark' : 'history', label: label, url: x.url,
+                kind: 'site', icon: x.bookmark ? 'bookmark' : 'history', fav: faviconFor(x.url), label: label, url: x.url,
                 sub: x.title && x.title.toLowerCase() !== label.toLowerCase() ? x.title : ''
             });
         });
@@ -446,6 +482,20 @@
             var k = document.createElement('span');
             k.className = 'k';
             k.innerHTML = ICONS[it.icon] || ICONS.globe;   // constant markup defined above, never user text
+            if (it.fav) {
+                (function (kk, src) {
+                    var img = new Image();
+                    img.alt = '';
+                    img.referrerPolicy = 'no-referrer';
+                    img.onload = function () {
+                        kk.textContent = '';
+                        kk.appendChild(img);
+                        kk.classList.add('fav');
+                    };
+                    img.onerror = function () { if (!window.__sbLogoWarned) { window.__sbLogoWarned = 1; console.info('[searchbar] logo could not load:', src); } };
+                    img.src = src;
+                })(k, it.fav);
+            }
             var t = document.createElement('span');
             t.className = 't';
             t.textContent = it.label;
