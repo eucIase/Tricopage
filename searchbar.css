@@ -501,3 +501,255 @@ html[data-sb-style="cyber"] nav#link-container a:hover {
 .searchbar[data-style="cyber"] .searchbar-list {
     letter-spacing: -0.02em;
 }
+
+/* =====================================================================
+   WUTHERING-WAVES-INSPIRED VARIANTS
+   ww-resonance · ww-frequency · ww-echo · ww-halo
+   Colours come from your background image (--sb-c1 / --sb-c2), icy by default.
+   ===================================================================== */
+
+@keyframes ww-flow { to { -webkit-mask-position: 60px 50%; mask-position: 60px 50%; } }
+@keyframes ww-ripple {
+    from { transform: scale(1); opacity: 0.5; }
+    to   { transform: scale(1.07, 1.7); opacity: 0; }
+}
+
+/* ---- shared ---- */
+.searchbar[data-style^="ww-"] {
+    --sb-a: var(--sb-c1, #8fe3ff);
+    --sb-b: var(--sb-c2, #e6f7ff);
+}
+.searchbar[data-style^="ww-"] .searchbar-icon { color: var(--sb-a); opacity: 0.95; z-index: 2; }
+.searchbar[data-style^="ww-"] .searchbar-input {
+    position: relative;
+    z-index: 1;
+    height: 46px;
+    box-sizing: border-box;
+    padding-top: 0;
+    padding-bottom: 0;
+    letter-spacing: 0.02em;
+    caret-color: var(--sb-a);
+    box-shadow: none;
+}
+.searchbar[data-style^="ww-"] .searchbar-input::selection {
+    background: color-mix(in srgb, var(--sb-a) 40%, transparent);
+    color: inherit;
+}
+.searchbar[data-style^="ww-"] .searchbar-list {
+    border: 1px solid color-mix(in srgb, var(--sb-a) 45%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sb-a) 8%, color-mix(in srgb, var(--sb-bg, #0b0b12) 45%, transparent));
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+.searchbar[data-style^="ww-"] .searchbar-item { border-radius: 3px; }
+.searchbar[data-style^="ww-"] .searchbar-item:hover,
+.searchbar[data-style^="ww-"] .searchbar-item.active {
+    background: color-mix(in srgb, var(--sb-a) 22%, transparent);
+    box-shadow: inset 2px 0 0 var(--sb-a);
+}
+
+/* ---- 1. resonance: corner brackets that lock on when focused ---- */
+.searchbar[data-style="ww-resonance"] .searchbar-input {
+    border: 0;
+    border-radius: 0;
+    padding-left: 46px;
+    background: color-mix(in srgb, var(--sb-bg, #0b0b12) 30%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 18%, transparent),
+                inset 0 -1px 0 color-mix(in srgb, currentColor 18%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    transition: background 0.3s ease;
+}
+.searchbar[data-style="ww-resonance"] .searchbar-input:focus {
+    background: color-mix(in srgb, var(--sb-a) 10%, color-mix(in srgb, var(--sb-bg, #0b0b12) 22%, transparent));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 18%, transparent),
+                inset 0 -1px 0 color-mix(in srgb, currentColor 18%, transparent);
+}
+.searchbar[data-style="ww-resonance"]::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 0 / 14px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 0 / 1.5px 14px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 0 / 14px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 0 / 1.5px 14px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 100% / 14px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 100% / 1.5px 14px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 100% / 14px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 100% / 1.5px 14px no-repeat;
+    opacity: 0.55;
+    transition: inset 0.3s ease, opacity 0.3s ease;
+}
+.searchbar[data-style="ww-resonance"]:focus-within::before { inset: -9px; opacity: 1; }
+.searchbar[data-style="ww-resonance"] .searchbar-list { top: calc(100% + 16px); }
+
+/* ---- 2. frequency: a sound wave flows under the bar, faster while you type ---- */
+.searchbar[data-style="ww-frequency"] .searchbar-input {
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    border-radius: 4px;
+    padding-left: 46px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+.searchbar[data-style="ww-frequency"] .searchbar-input:focus {
+    background: color-mix(in srgb, var(--sb-a) 8%, color-mix(in srgb, var(--sb-bg, #0b0b12) 20%, transparent));
+    border-color: color-mix(in srgb, var(--sb-a) 50%, transparent);
+}
+.searchbar[data-style="ww-frequency"]::after,
+html[data-sb-style="ww-frequency"] nav#link-container::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -8px;
+    height: 12px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--sb-a) 15%, var(--sb-b) 85%, transparent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12' viewBox='0 0 60 12'%3E%3Cpath d='M0 6Q15 -2 30 6T60 6' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 50% / 60px 12px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12' viewBox='0 0 60 12'%3E%3Cpath d='M0 6Q15 -2 30 6T60 6' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 50% / 60px 12px;
+    opacity: 0.35;
+    transform: scaleY(0.45);
+    animation: ww-flow 3.2s linear infinite;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.searchbar[data-style="ww-frequency"]:focus-within::after { opacity: 0.9; transform: scaleY(0.8); }
+.searchbar[data-style="ww-frequency"]:has(.searchbar-input:not(:placeholder-shown))::after {
+    opacity: 1;
+    transform: scaleY(1.15);
+    animation-duration: 1.4s;
+}
+.searchbar[data-style="ww-frequency"] .searchbar-list { top: calc(100% + 20px); }
+
+/* ---- 3. echo: pointed hexagonal lens with a thin coloured edge ---- */
+.searchbar[data-style="ww-echo"] { width: min(580px, 90vw); }
+.searchbar[data-style="ww-echo"] .searchbar-icon { left: 32px; }
+.searchbar[data-style="ww-echo"] .searchbar-input {
+    border: 0;
+    border-radius: 0;
+    padding: 0 40px 0 56px;
+    background: color-mix(in srgb, var(--sb-bg, #0b0b12) 30%, transparent);
+    clip-path: polygon(23.5px 1.2px, calc(100% - 23.5px) 1.2px, calc(100% - 1.7px) 50%,
+        calc(100% - 23.5px) calc(100% - 1.2px), 23.5px calc(100% - 1.2px), 1.7px 50%);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    transition: background 0.3s ease;
+}
+.searchbar[data-style="ww-echo"] .searchbar-input:focus {
+    background: color-mix(in srgb, var(--sb-a) 10%, color-mix(in srgb, var(--sb-bg, #0b0b12) 22%, transparent));
+}
+.searchbar[data-style="ww-echo"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(100deg, var(--sb-a), var(--sb-b), var(--sb-a));
+    clip-path: polygon(evenodd,
+        23px 0, calc(100% - 23px) 0, 100% 50%, calc(100% - 23px) 100%, 23px 100%, 0 50%, 23px 0,
+        23.5px 1.2px, calc(100% - 23.5px) 1.2px, calc(100% - 1.7px) 50%,
+        calc(100% - 23.5px) calc(100% - 1.2px), 23.5px calc(100% - 1.2px), 1.7px 50%, 23.5px 1.2px);
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+.searchbar[data-style="ww-echo"]:focus-within::before { opacity: 1; }
+.searchbar[data-style="ww-echo"]::after {
+    content: "\25C6";
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    font-size: 8px;
+    color: var(--sb-b);
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* ---- 4. halo: soft frosted glass with ripples radiating out ---- */
+.searchbar[data-style="ww-halo"] .searchbar-input {
+    border: 1px solid color-mix(in srgb, #fff 28%, transparent);
+    border-radius: 999px;
+    padding-left: 46px;
+    background: color-mix(in srgb, #fff 10%, transparent);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.searchbar[data-style="ww-halo"] .searchbar-input:focus {
+    background: color-mix(in srgb, #fff 14%, transparent);
+    border-color: color-mix(in srgb, var(--sb-a) 65%, transparent);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--sb-a) 30%, transparent);
+}
+.searchbar[data-style="ww-halo"]::before,
+.searchbar[data-style="ww-halo"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border: 1px solid var(--sb-a);
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+}
+.searchbar[data-style="ww-halo"]:focus-within::before { animation: ww-ripple 3s ease-out infinite; }
+.searchbar[data-style="ww-halo"]:focus-within::after { animation: ww-ripple 3s ease-out 1.5s infinite; }
+.searchbar[data-style="ww-halo"] .searchbar-list { top: calc(100% + 18px); border-radius: 18px; }
+.searchbar[data-style="ww-halo"] .searchbar-item { border-radius: 12px; }
+
+/* ---- bookmark bar for the ww styles ---- */
+html[data-sb-style^="ww-"] nav#link-container {
+    --sb-a: var(--sb-c1, #8fe3ff);
+    --sb-b: var(--sb-c2, #e6f7ff);
+    position: relative;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: color-mix(in srgb, var(--sb-a) 6%, color-mix(in srgb, var(--sb-bg, #0b0b12) 40%, transparent)) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+}
+html[data-sb-style="ww-resonance"] nav#link-container::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 0 / 12px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 0 / 1.5px 12px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 0 / 12px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 0 / 1.5px 12px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 100% / 12px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 0 100% / 1.5px 12px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 100% / 12px 1.5px no-repeat,
+        linear-gradient(var(--sb-a), var(--sb-a)) 100% 100% / 1.5px 12px no-repeat;
+}
+html[data-sb-style="ww-frequency"] nav#link-container { border-radius: 4px !important; }
+html[data-sb-style="ww-echo"] nav#link-container {
+    clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%);
+}
+html[data-sb-style="ww-echo"] nav#link-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(100deg, var(--sb-a), var(--sb-b), var(--sb-a));
+    clip-path: polygon(evenodd,
+        24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%, 24px 0,
+        24.5px 1.2px, calc(100% - 24.5px) 1.2px, calc(100% - 1.7px) 50%,
+        calc(100% - 24.5px) calc(100% - 1.2px), 24.5px calc(100% - 1.2px), 1.7px 50%, 24.5px 1.2px);
+    pointer-events: none;
+}
+html[data-sb-style="ww-halo"] nav#link-container {
+    border: 1px solid color-mix(in srgb, #fff 28%, transparent) !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, #fff 8%, transparent) !important;
+}
+html[data-sb-style^="ww-"] nav#link-container a:hover {
+    text-shadow: 0 0 10px color-mix(in srgb, var(--sb-a) 70%, transparent);
+}

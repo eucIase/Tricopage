@@ -43,7 +43,8 @@
     // ---- Style switcher (press F2 to cycle; your pick is remembered) ----
     // When you've decided, set DEFAULT_STYLE and delete this block.
     var STYLES = ['pill', 'underline', 'glass', 'float', 'terminal', 'glow',
-        'neon', 'aurora', 'brutal', 'command', 'cyber'];
+        'neon', 'aurora', 'brutal', 'command', 'cyber',
+        'ww-resonance', 'ww-frequency', 'ww-echo', 'ww-halo'];
     var DEFAULT_STYLE = 'cyber';
     var styleName = DEFAULT_STYLE;
     var basePlaceholder = input.placeholder;
