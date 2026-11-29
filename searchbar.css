@@ -518,6 +518,7 @@ html[data-sb-style="cyber"] nav#link-container a:hover {
 .searchbar[data-style^="ww-"] {
     --sb-a: var(--sb-c1, #8fe3ff);
     --sb-b: var(--sb-c2, #e6f7ff);
+    --ww-fill: color-mix(in srgb, var(--sb-a) 6%, color-mix(in srgb, var(--sb-bg, #0b0b12) 40%, transparent));
 }
 .searchbar[data-style^="ww-"] .searchbar-icon { color: var(--sb-a); opacity: 0.95; z-index: 2; }
 .searchbar[data-style^="ww-"] .searchbar-input {
@@ -554,7 +555,7 @@ html[data-sb-style="cyber"] nav#link-container a:hover {
     border: 0;
     border-radius: 0;
     padding-left: 46px;
-    background: color-mix(in srgb, var(--sb-bg, #0b0b12) 30%, transparent);
+    background: var(--ww-fill);
     box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 18%, transparent),
                 inset 0 -1px 0 color-mix(in srgb, currentColor 18%, transparent);
     backdrop-filter: blur(20px) saturate(160%);
@@ -592,7 +593,7 @@ html[data-sb-style="cyber"] nav#link-container a:hover {
     border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
     border-radius: 4px;
     padding-left: 46px;
-    background: color-mix(in srgb, currentColor 5%, transparent);
+    background: var(--ww-fill);
     backdrop-filter: blur(18px) saturate(150%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
 }
@@ -633,7 +634,7 @@ html[data-sb-style="ww-frequency"] nav#link-container::after {
     border: 0;
     border-radius: 0;
     padding: 0 40px 0 56px;
-    background: color-mix(in srgb, var(--sb-bg, #0b0b12) 30%, transparent);
+    background: var(--ww-fill);
     clip-path: polygon(23.5px 1.2px, calc(100% - 23.5px) 1.2px, calc(100% - 1.7px) 50%,
         calc(100% - 23.5px) calc(100% - 1.2px), 23.5px calc(100% - 1.2px), 1.7px 50%);
     backdrop-filter: blur(20px) saturate(160%);
@@ -706,11 +707,12 @@ html[data-sb-style="ww-frequency"] nav#link-container::after {
 html[data-sb-style^="ww-"] nav#link-container {
     --sb-a: var(--sb-c1, #8fe3ff);
     --sb-b: var(--sb-c2, #e6f7ff);
+    --ww-fill: color-mix(in srgb, var(--sb-a) 6%, color-mix(in srgb, var(--sb-bg, #0b0b12) 40%, transparent));
     position: relative;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    background: color-mix(in srgb, var(--sb-a) 6%, color-mix(in srgb, var(--sb-bg, #0b0b12) 40%, transparent)) !important;
+    background: var(--ww-fill) !important;
     backdrop-filter: blur(20px) saturate(160%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
 }
@@ -729,7 +731,10 @@ html[data-sb-style="ww-resonance"] nav#link-container::before {
         linear-gradient(var(--sb-a), var(--sb-a)) 100% 100% / 12px 1.5px no-repeat,
         linear-gradient(var(--sb-a), var(--sb-a)) 100% 100% / 1.5px 12px no-repeat;
 }
-html[data-sb-style="ww-frequency"] nav#link-container { border-radius: 4px !important; }
+html[data-sb-style="ww-frequency"] nav#link-container {
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent) !important;
+    border-radius: 4px !important;
+}
 html[data-sb-style="ww-echo"] nav#link-container {
     clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%);
 }
@@ -748,7 +753,7 @@ html[data-sb-style="ww-echo"] nav#link-container::before {
 html[data-sb-style="ww-halo"] nav#link-container {
     border: 1px solid color-mix(in srgb, #fff 28%, transparent) !important;
     border-radius: 999px !important;
-    background: color-mix(in srgb, #fff 8%, transparent) !important;
+    background: color-mix(in srgb, #fff 10%, transparent) !important;
 }
 html[data-sb-style^="ww-"] nav#link-container a:hover {
     text-shadow: 0 0 10px color-mix(in srgb, var(--sb-a) 70%, transparent);
@@ -762,4 +767,20 @@ html[data-sb-style^="ww-"] nav#link-container a:hover {
 .searchbar .searchbar-input:active {
     outline: none !important;
     outline-offset: 0 !important;
+}
+
+/* ---- focus: the bar grows and floats, like Firefox's own address bar ---- */
+.searchbar[data-style^="ww-"] {
+    transform-origin: 50% 0;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+}
+.searchbar[data-style^="ww-"]:focus-within {
+    transform: translateY(-3px) scale(1.08);   /* change 1.08 for more or less growth */
+    box-shadow: 0 18px 36px -8px rgba(0, 0, 0, 0.5);
+}
+.searchbar[data-style="ww-frequency"] { border-radius: 4px; }
+.searchbar[data-style="ww-halo"] { border-radius: 999px; }
+.searchbar[data-style="ww-echo"]:focus-within { box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.55); }
+@media (prefers-reduced-motion: reduce) {
+    .searchbar[data-style^="ww-"] { transition: none; }
 }
