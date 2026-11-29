@@ -69,7 +69,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
-    console.info('[searchbar] v15 loaded, style:', styleName);
+    console.info('[searchbar] v17 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
@@ -212,6 +212,53 @@
         clearTimeout(accentTimer);
         accentTimer = setTimeout(updateAccent, 120);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
+    // ---- Tint the bookmark bar icons ------------------------------------
+    // Finds each link's icon (img, svg or a CSS background element) whatever
+    // the page's markup looks like, and gives it the same theme tint as the
+    // dropdown logos. Re-runs whenever the bar is rebuilt.
+    var LOGO_FILTER = 'grayscale(1) sepia(1) saturate(2.5) hue-rotate(calc(var(--sb-hue, 195) * 1deg - 45deg)) brightness(1.35) contrast(1.05)';
+    var LOGO_TILE = 'color-mix(in srgb, var(--sb-a, var(--sb-c1, currentColor)) 22%, transparent)';
+
+    function iconElOf(a) {
+        var el = a.querySelector('img, svg, canvas');
+        if (el) return el;
+        var all = a.querySelectorAll('*');
+        for (var i = 0; i < all.length; i++) {
+            var bg = getComputedStyle(all[i]).backgroundImage;
+            if (bg && bg !== 'none' && /url\(/i.test(bg)) return all[i];
+        }
+        return null;
+    }
+
+    function tintLinkIcons() {
+        var links = document.querySelectorAll('#link-container a');
+        var found = 0;
+        Array.prototype.forEach.call(links, function (a) {
+            var el = iconElOf(a);
+            if (!el) return;
+            found++;
+            if (el.dataset.sbTint) return;
+            el.dataset.sbTint = '1';
+            el.style.setProperty('filter', LOGO_FILTER, 'important');
+            el.style.setProperty('background-color', LOGO_TILE, 'important');
+            el.style.setProperty('border-radius', '4px');
+        });
+        if (links.length && !found && !window.__sbIconWarned) {
+            window.__sbIconWarned = 1;
+            console.info('[searchbar] could not find the icon element inside the bookmark bar links');
+        }
+    }
+
+    var linkBar = document.getElementById('link-container');
+    if (linkBar) {
+        tintLinkIcons();
+        new MutationObserver(tintLinkIcons).observe(linkBar, { childList: true, subtree: true });
+        window.addEventListener('load', function () {
+            tintLinkIcons();
+            setTimeout(tintLinkIcons, 500);
+        });
+    }
 
     // ---- Focus ----------------------------------------------------------
     function focusInput() {
