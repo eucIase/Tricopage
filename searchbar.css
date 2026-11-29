@@ -482,3 +482,22 @@ html[data-sb-style="cyber"] nav#link-container a:hover {
 @media (prefers-reduced-motion: reduce) {
     .searchbar::before, .searchbar::after { animation: none !important; }
 }
+
+/* =====================================================================
+   COMPACT DROPDOWN: change 0.8rem to make the rows bigger or smaller
+   ===================================================================== */
+.searchbar-list {
+    font-size: 0.8rem;
+    padding: 4px;
+}
+.searchbar-item {
+    padding: 5px 10px;
+    gap: 8px;
+}
+.searchbar-item .s {
+    max-width: 30%;
+    font-size: 0.9em;
+}
+.searchbar[data-style="cyber"] .searchbar-list {
+    letter-spacing: -0.02em;
+}
