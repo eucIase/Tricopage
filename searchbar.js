@@ -62,7 +62,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
-    console.info('[searchbar] v7 loaded, style:', styleName);
+    console.info('[searchbar] v13 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
@@ -278,18 +278,19 @@
     // ---- Local matching -------------------------------------------------
     function candidates() {
         var map = {};
-        function add(key, name, url, score) {
+        function add(key, name, url, score, saved) {
             if (!key) return;
             var c = map[key] || (map[key] = { key: key, name: '', url: 'https://' + key, score: 0 });
             c.score += score;
             if (name && !c.name) c.name = name;
             if (url) c.url = url;
+            if (saved) c.saved = true;
         }
         DEFAULT_SITES.forEach(function (h) { add(h, '', '', 0); });
         var hist = loadHistory();
         Object.keys(hist).forEach(function (k) { add(k, '', '', hist[k]); });
         document.querySelectorAll('#link-container a[href]').forEach(function (a) {
-            add(keyOf(a.href), (a.textContent || '').trim(), a.href, 5);
+            add(keyOf(a.href), (a.textContent || '').trim(), a.href, 5, true);
         });
         return Object.keys(map).map(function (k) { return map[k]; });
     }
@@ -371,6 +372,17 @@
         render();
     });
 
+    // ---- Row icons (small outline icons, coloured from the theme) --------
+    var SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var ICONS = {
+        bookmark: SVG_OPEN + '<path d="M18 7v14l-6-4-6 4V7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4z"/></svg>',
+        history: SVG_OPEN + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        globe: SVG_OPEN + '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/>' +
+            '<path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>',
+        search: SVG_OPEN + '<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg>'
+    };
+
     // ---- Dropdown -------------------------------------------------------
     function themeBg() {
         var els = [document.body, document.documentElement];
@@ -399,7 +411,7 @@
         items = [];
         local.slice(0, MAX_LOCAL).forEach(function (c) {
             items.push({
-                kind: 'site', label: c.key, url: c.url,
+                kind: 'site', icon: c.saved ? 'bookmark' : 'globe', label: c.key, url: c.url,
                 sub: c.name && c.name.toLowerCase() !== c.key ? c.name : ''
             });
         });
@@ -413,13 +425,13 @@
             extShown++;
             var label = prettyUrl(x.url);
             items.push({
-                kind: 'site', label: label, url: x.url,
+                kind: 'site', icon: x.bookmark ? 'bookmark' : 'history', label: label, url: x.url,
                 sub: x.title && x.title.toLowerCase() !== label.toLowerCase() ? x.title : ''
             });
         });
         remote.forEach(function (s) {
             if (s.toLowerCase() !== typed.toLowerCase()) {
-                items.push({ kind: 'search', label: s, url: SEARCH_URL + encodeURIComponent(s), sub: '' });
+                items.push({ kind: 'search', icon: 'search', label: s, url: SEARCH_URL + encodeURIComponent(s), sub: '' });
             }
         });
 
@@ -433,7 +445,7 @@
             li.setAttribute('role', 'option');
             var k = document.createElement('span');
             k.className = 'k';
-            k.textContent = it.kind === 'site' ? '\u2197' : '\u2315';
+            k.innerHTML = ICONS[it.icon] || ICONS.globe;   // constant markup defined above, never user text
             var t = document.createElement('span');
             t.className = 't';
             t.textContent = it.label;
