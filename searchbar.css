@@ -91,17 +91,34 @@
 .searchbar-item .k {
     flex: none;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     align-self: center;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
     /* theme colour (from your background image), a bit lighter */
     color: color-mix(in srgb, var(--sb-a, var(--sb-c1, currentColor)) 70%, #fff);
     opacity: 0.95;
 }
 .searchbar-item .k svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+/* real site logos, recoloured to the theme hue on a faint tinted tile */
+.searchbar-item .k.fav {
+    background: color-mix(in srgb, var(--sb-a, var(--sb-c1, currentColor)) 22%, transparent);
+    padding: 1px;
+    box-sizing: border-box;
+}
+.searchbar-item .k img {
     width: 100%;
     height: 100%;
     display: block;
+    object-fit: contain;
+    border-radius: 3px;
+    filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(calc(var(--sb-hue, 195) * 1deg - 45deg)) brightness(1.35) contrast(1.05);
 }
 
 .searchbar-item .t {
