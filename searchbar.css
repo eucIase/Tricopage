@@ -798,3 +798,13 @@ html[data-sb-style^="ww-"] nav#link-container a:hover {
 /* Keep the dropdown above the bookmark bar */
 .searchbar { z-index: 30; }
 html[data-sb-style] nav#link-container { z-index: 1; }
+
+/* ---- bookmark bar icons: same theme tint as the dropdown logos ---- */
+html nav#link-container a img {
+    background: color-mix(in srgb, var(--sb-a, var(--sb-c1, currentColor)) 22%, transparent) !important;
+    border-radius: 4px;
+    padding: 1px;
+    box-sizing: border-box;
+    object-fit: contain;
+    filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(calc(var(--sb-hue, 195) * 1deg - 45deg)) brightness(1.35) contrast(1.05) !important;
+}
