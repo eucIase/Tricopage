@@ -2,10 +2,10 @@
     'use strict';
 
     // ---- Settings -------------------------------------------------------
-    var SEARCH_URL = 'https://search.brave.com/search?q=';
+    var SEARCH_URL = 'https://duckduckgo.com/?q=';
     // Live search suggestions while typing. This sends what you type to
-    // Brave Search. Set to '' to turn it off (local suggestions still work).
-    var SUGGEST_URL = 'https://search.brave.com/api/suggest?q=';
+    // DuckDuckGo. Set to '' to turn it off (local suggestions still work).
+    var SUGGEST_URL = 'https://duckduckgo.com/ac/?type=list&q=';
     var MAX_LOCAL = 4;
     var MAX_REMOTE = 4;
     // What may appear in the dropdown besides history and the built-in site list:
@@ -69,7 +69,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
-    console.info('[searchbar] v17 loaded, style:', styleName);
+    console.info('[searchbar] v18 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
