@@ -245,7 +245,7 @@ html[data-theme="tokyo"] {
     --sp-text: #c0caf5;
     --sp-muted: #a9b1d6;
     --danger: #f7768e;
-    --bg-image: url("lily.webp");
+    --bg-image: url("wallp.webp");
 }
 
 html[data-theme="gruvbox"] {
