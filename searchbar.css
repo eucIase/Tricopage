@@ -808,3 +808,190 @@ html nav#link-container a img {
     object-fit: contain;
     filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(calc(var(--sb-hue, 195) * 1deg - 45deg)) brightness(1.35) contrast(1.05) !important;
 }
+
+
+/* =====================================================================
+   MORE-BOOKMARKS DRAWER: diamond button + side rails + unfold animation
+   ===================================================================== */
+
+/* the diamond and rails replace the wave under the bookmark bar */
+html[data-more][data-sb-style="ww-frequency"] nav#link-container::after { display: none; }
+
+.more-wrap {
+    --ma: var(--sb-c1, #8fe3ff);
+    position: absolute;
+    z-index: 25;
+    height: 0;
+    pointer-events: none;
+    color: inherit;
+}
+.more-wrap[hidden] { display: none; }
+
+/* side rails: thin accent lines that fade out from the diamond */
+.more-wrap::before,
+.more-wrap::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    height: 1px;
+    width: 32%;
+    opacity: 0.9;
+    pointer-events: none;
+}
+.more-wrap::before { right: calc(50% + 15px); background: linear-gradient(90deg, transparent, var(--ma)); }
+.more-wrap::after  { left: calc(50% + 15px);  background: linear-gradient(270deg, transparent, var(--ma)); }
+
+.more-dm {
+    position: absolute;
+    left: calc(50% - 11px);
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(45deg);
+    background: color-mix(in srgb, var(--ma) 6%, var(--sb-bg, #151515));
+    border: 1px solid color-mix(in srgb, var(--ma) 50%, transparent);
+    color: color-mix(in srgb, var(--ma) 70%, #fff);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.more-dm svg {
+    width: 12px;
+    height: 12px;
+    transform: rotate(-45deg);
+    transition: transform 0.25s ease;
+}
+.more-dm:hover,
+.more-dm:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--ma) 30%, var(--sb-bg, #151515));
+    border-color: var(--ma);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--ma) 55%, transparent);
+}
+.more-wrap.open .more-dm {
+    background: color-mix(in srgb, var(--ma) 18%, var(--sb-bg, #151515));
+    border-color: var(--ma);
+    box-shadow: none;
+}
+.more-wrap.open .more-dm svg { transform: rotate(-45deg) scaleY(-1); }
+
+.more-lbl {
+    position: absolute;
+    top: 21px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ma) 70%, #fff);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+.more-dm:hover + .more-lbl,
+.more-dm:focus-visible + .more-lbl { opacity: 1; }
+.more-wrap.open .more-lbl { opacity: 0; }
+
+/* the drawer: same width as the bars, unfolds outward from the diamond */
+.more-drawer {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    max-height: min(60vh, 360px);
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 12px 14px 14px;
+    background: color-mix(in srgb, var(--ma) 8%, color-mix(in srgb, var(--sb-bg, #151515) 55%, transparent));
+    border: 1px solid color-mix(in srgb, var(--ma) 45%, transparent);
+    border-radius: 6px;
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    pointer-events: auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    clip-path: inset(0 50% 100% 50% round 6px);
+    transition: clip-path 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+                opacity 0.2s ease,
+                visibility 0s linear 0.28s;
+}
+.more-wrap.open .more-drawer {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0 round 6px);
+    transition-delay: 0s;
+}
+.more-hd {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ma) 70%, #fff);
+}
+.more-hd em { font-style: normal; opacity: 0.6; letter-spacing: 0; }
+
+.more-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--more-cols, 5), minmax(0, 1fr));
+    gap: 6px;
+}
+.more-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    color: inherit;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+.more-chip:hover,
+.more-chip:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--ma) 22%, transparent);
+    box-shadow: inset 2px 0 0 var(--ma);
+}
+.more-chip .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-chip .k {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    color: color-mix(in srgb, var(--ma) 70%, #fff);
+}
+.more-chip .k svg { width: 14px; height: 14px; display: block; }
+.more-chip .k.fav {
+    background: color-mix(in srgb, var(--ma) 22%, transparent);
+    padding: 1px;
+    box-sizing: border-box;
+}
+.more-chip .k img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    border-radius: 3px;
+    filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(calc(var(--sb-hue, 195) * 1deg - 45deg)) brightness(1.35) contrast(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .more-drawer, .more-dm, .more-dm svg, .more-lbl { transition: none; }
+}

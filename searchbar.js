@@ -69,7 +69,7 @@
         if (STYLES.indexOf(savedStyle) !== -1) styleName = savedStyle;
     } catch (err) { /* ignore */ }
     applyStyle(styleName);
-    console.info('[searchbar] v19 loaded, style:', styleName);
+    console.info('[searchbar] v20 loaded, style:', styleName);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'F2') return;
@@ -661,4 +661,108 @@
 
     input.addEventListener('blur', close);
     input.addEventListener('focus', function () { if (input.value) render(); });
+
+    // ---- "More bookmarks" drawer ------------------------------------------
+    // A diamond button centred on the bottom edge of the bookmark bar opens a
+    // drawer exactly as wide as the bar. The list lives in more-links.js.
+    (function () {
+        var cfg = window.MORE_CONFIG;
+        var nav = document.getElementById('link-container');
+        if (!cfg || !Array.isArray(cfg.links) || !cfg.links.length || !nav) return;
+
+        var CHEVRON = SVG_OPEN + '<path d="M6 9l6 6 6-6"/></svg>';
+        var wrap = document.createElement('div');
+        wrap.className = 'more-wrap';
+        wrap.style.setProperty('--more-cols', String(Math.max(1, Math.min(8, parseInt(cfg.columns, 10) || 5))));
+        wrap.innerHTML =
+            '<button type="button" class="more-dm" aria-expanded="false" aria-controls="more-drawer" aria-label="More bookmarks">' + CHEVRON + '</button>' +
+            '<span class="more-lbl" aria-hidden="true"></span>' +
+            '<div class="more-drawer" id="more-drawer" role="region" aria-label="More bookmarks">' +
+            '<div class="more-hd"><span>More bookmarks</span><em></em></div><div class="more-grid"></div></div>';
+        var btn = wrap.querySelector('.more-dm');
+        var grid = wrap.querySelector('.more-grid');
+        var count = 0;
+
+        cfg.links.forEach(function (l) {
+            if (!l || typeof l.url !== 'string' || !/^https?:\/\//i.test(l.url)) return;
+            count++;
+            var a = document.createElement('a');
+            a.className = 'more-chip';
+            a.href = l.url;
+            a.rel = 'noopener';
+            a.title = prettyUrl(l.url);
+            var k = document.createElement('span');
+            k.className = 'k';
+            k.innerHTML = ICONS.globe;   // constant markup
+            var n = document.createElement('span');
+            n.className = 'n';
+            n.textContent = l.name || prettyUrl(l.url);
+            a.appendChild(k);
+            a.appendChild(n);
+            var src = faviconFor(l.url);
+            if (src) {
+                var img = new Image();
+                img.alt = '';
+                img.referrerPolicy = 'no-referrer';
+                img.onload = function () { k.textContent = ''; k.appendChild(img); k.classList.add('fav'); };
+                img.src = src;
+            }
+            a.addEventListener('click', function () { remember(l.url); });
+            grid.appendChild(a);
+        });
+        if (!count) return;
+
+        wrap.querySelector('.more-hd em').textContent = String(count);
+        wrap.querySelector('.more-lbl').textContent = 'More \u00b7 ' + count;
+        document.body.appendChild(wrap);
+        document.documentElement.setAttribute('data-more', '1');
+
+        var open = false;
+
+        // keep the drawer exactly under the bookmark bar, same width
+        function sync() {
+            var nb = nav.getBoundingClientRect();
+            if (!nb.width || !nb.height) {
+                wrap.hidden = true;
+                if (open) setOpen(false);
+                return;
+            }
+            wrap.hidden = false;
+            wrap.style.width = nb.width + 'px';
+            wrap.style.left = '0px';
+            wrap.style.top = '0px';
+            var o = wrap.getBoundingClientRect();
+            wrap.style.left = (nb.left - o.left) + 'px';
+            wrap.style.top = (nb.bottom - o.top) + 'px';
+        }
+
+        function setOpen(v) {
+            open = v;
+            wrap.classList.toggle('open', v);
+            btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+            if (v) sync();
+        }
+
+        btn.addEventListener('click', function () { setOpen(!open); });
+        document.addEventListener('mousedown', function (e) {
+            if (!open || wrap.contains(e.target)) return;
+            setOpen(false);
+            if (!e.target.closest || !e.target.closest('a, button, input, textarea, select')) focusInput();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && open) { setOpen(false); focusInput(); }
+            else if (e.key === 'F4') { e.preventDefault(); setOpen(!open); }
+        });
+        input.addEventListener('focus', function () { if (open) setOpen(false); });
+
+        sync();
+        if (window.ResizeObserver) {
+            var ro = new ResizeObserver(sync);
+            ro.observe(nav);
+            ro.observe(document.body);
+        }
+        window.addEventListener('resize', sync);
+        window.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('load', function () { sync(); setTimeout(sync, 300); });
+    })();
 })();
