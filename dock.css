@@ -1,0 +1,51 @@
+/* =====================================================================
+   BOTTOM DOCK LAYOUT
+   Bookmark bar at the bottom, drawer opens upward, clock as a one-liner in
+   the top left, text tinted from the wallpaper's main colour.
+   (Loaded after searchbar.css, which still holds the bar and drawer styling.)
+   ===================================================================== */
+
+/* light tint of the wallpaper's main colour (set by dock.js), soft white if unknown */
+html { --dock-text: color-mix(in srgb, var(--sb-c1, #e6e9ff) 40%, #fff); }
+
+html[data-dock] .seam,
+html[data-dock] .clock-block { display: none !important; }
+
+/* ---- bookmark bar pinned to the bottom, centred ---- */
+html[data-dock] nav#link-container {
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 22px !important;
+    margin: 0 auto !important;
+    width: max-content !important;
+    max-width: calc(100vw - 48px) !important;
+    z-index: 5;
+}
+html[data-dock] nav#link-container a { color: var(--dock-text) !important; }
+
+/* ---- clock one-liner, top left ---- */
+#dock-clock {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    z-index: 5;
+    font: 13px/1 "JetBrains Mono", ui-monospace, monospace;
+    letter-spacing: 0.06em;
+    color: var(--dock-text);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+#dock-clock .sep { opacity: 0.5; margin: 0 0.45em; }
+
+/* ---- drawer opens upward from the diamond on the bar's top edge ---- */
+.more-wrap { position: fixed; color: var(--dock-text); }
+html[data-dock] .more-wrap .more-drawer { top: auto; bottom: 18px; }
+html[data-dock] .more-wrap:not(.open) .more-drawer {
+    transform: translateY(6px);
+    clip-path: inset(100% 50% 0 50% round 6px);
+}
+html[data-dock] .more-wrap .more-lbl { top: auto; bottom: 21px; }
